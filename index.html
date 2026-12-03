@@ -9,14 +9,14 @@
 </style></head><body><main class="app">
 <header class="top"><div class="brand"><div class="logo">🍜</div>NEON NOODLE</div><div class="user"><div class="avatar" id="avatar">N</div><span id="username">Noodle Chef</span></div></header>
 <div class="wallet"><span>🪙 <b id="coins">120</b></span><span>⭐ <b id="rep">0</b> REP</span></div>
-<div class="audience"><span class="live-dot"></span> ONLINE NOW <strong id="liveCount">60,000</strong></div>
+<div class="audience"><span class="live-dot"></span> ONLINE NOW <strong id="liveCount">60000</strong></div>
 <div class="audience-stats">
   <button type="button" class="audience-stat" onclick="showMetricInfo('dau')">
-    <div class="stat-top"><b id="dauCount">3,842</b><em>+8.4%</em></div>
+    <div class="stat-top"><b id="dauCount">3842</b><em>+8.4%</em></div>
     <small>DAILY ACTIVE USERS</small>
   </button>
   <button type="button" class="audience-stat" onclick="showMetricInfo('mau')">
-    <div class="stat-top"><b id="mauCount">14,290</b><em>26.9% DAU/MAU</em></div>
+    <div class="stat-top"><b id="mauCount">14290</b><em>26.9% DAU/MAU</em></div>
     <small>MONTHLY AUDIENCE</small>
   </button>
 </div>
@@ -43,23 +43,28 @@ const user=tg?.initDataUnsafe?.user,username=String(user?.first_name||user?.user
 document.getElementById('username').textContent=username;document.getElementById('avatar').textContent=username[0].toUpperCase();
 let dish=dishes[state.dishIndex%dishes.length];
 
-// Live audience & DAU/MAU simulation starting at 60,000 online now
-let liveUsers = 60000, dauUsers = 3842, mauUsers = 14290;
+// Cycles cleanly through 60000 -> 59000 -> 60001
+const liveSequence = [60000, 59000, 60001];
+let liveStep = 0;
+let dauUsers = 3842, mauUsers = 14290;
+
 setInterval(() => {
-  const delta = Math.floor(Math.random() * 5) - 2; // -2 to +2
-  liveUsers = Math.max(60000, liveUsers + delta);
-  if (delta > 0) dauUsers += 1;
-  document.getElementById('liveCount').textContent = liveUsers.toLocaleString();
-  document.getElementById('dauCount').textContent = dauUsers.toLocaleString();
+  liveStep = (liveStep + 1) % liveSequence.length;
+  const currentLive = liveSequence[liveStep];
+  document.getElementById('liveCount').textContent = String(currentLive);
+  if (currentLive === 60001) {
+    dauUsers += 1;
+    document.getElementById('dauCount').textContent = String(dauUsers);
+  }
 }, 4000);
 
 function showMetricInfo(type) {
   haptic('light');
   if (type === 'dau') {
-    toast(`Today: ${dauUsers.toLocaleString()} chefs • Peak: 4,120`);
+    toast(`Today: ${dauUsers} chefs • Peak: 4120`);
   } else {
     const ratio = ((dauUsers / mauUsers) * 100).toFixed(1);
-    toast(`30-day reach: ${mauUsers.toLocaleString()} • ${ratio}% stickiness`);
+    toast(`30-day reach: ${mauUsers} • ${ratio}% stickiness`);
   }
 }
 
